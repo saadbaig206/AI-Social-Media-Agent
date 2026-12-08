@@ -14,36 +14,28 @@
               "requiredField": true
             },
             {
-              "fieldLabel": "Tone",
+              "fieldLabel": "Goal Post",
               "fieldType": "dropdown",
               "fieldOptions": {
                 "values": [
                   {
-                    "option": "Professional"
+                    "option": "Event Announcement"
                   },
                   {
-                    "option": "Encouraging"
+                    "option": "Tech Tip"
                   },
                   {
-                    "option": "Bold"
+                    "option": "Student Spotlight"
                   },
                   {
-                    "option": "Humorous"
+                    "option": "Project Showcase"
                   },
                   {
-                    "option": "Casual"
+                    "option": "Alumni Insight"
                   }
                 ]
               },
               "requiredField": true
-            },
-            {
-              "fieldLabel": "Role or Niche",
-              "placeholder": "Indie developer, Fitness coach, Student"
-            },
-            {
-              "fieldLabel": "Target Audience",
-              "placeholder": "Startup founders, Junior developers"
             }
           ]
         },
@@ -62,7 +54,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Role: You are an expert social media strategist writing on behalf of a {{ $json['Role or Niche'] || 'content creator' }}.\n\nTask: Turn the following idea into three ready-to-post drafts tailored for {{ $json['Target Audience'] || 'a general audience' }} using the requested tone.\nIdea: {{ $json.Idea }}\nTone: {{ $json.Tone }}\n\nFormat & Platform Limits:\n- linkedin: Professional tone, 2 to 3 short paragraphs, clear takeaway.\n- x: Punchy and concise, strictly under 280 characters total (including spaces and punctuation).\n- instagram: Engaging caption with a hook and 3 to 5 relevant hashtags at the end.\n\nCRITICAL OUTPUT RULES:\n- Return ONLY a raw, valid JSON object with exact keys: \"linkedin\", \"x\", \"instagram\".\n- Do NOT wrap the JSON in ```json or markdown code blocks.\n- Do NOT include any introductory or closing text.\n- Use \\n for line breaks inside the linkedin and instagram strings (no raw unescaped newlines).\n\nReturn ONLY valid JSON with the keys: linkedin, x, instagram.",
+        "text": "=Role: You are the social media manager for CSIT.exe (Department of Computer Science & Information Technology, NEDUET).\n\nBrand Brief:\n- Brand: CSIT.exe (CSIT Department, NEDUET)\n- Target Audience: Tech students, junior developers, and NEDUET CSIT alumni.\n- Tone: Clear, practical, builder-focused, and approachable. Zero corporate fluff.\n- Banned Words (NEVER use these): delve, game-changer, revolutionary, synergy, unlock, tapestry, realm.\n- Call to Action (CTA): End every post with a natural, builder-focused CTA (e.g., \"Drop your thoughts below\", \"Tag a batchmate\", \"Register via the link in bio\", or \"Share what you're building\").\n\nTask: Turn the following input into three ready-to-post drafts plus one matching image prompt.\nInput (Idea or Link Content): {{ $json.Idea }}\nPost Goal: {{ $json['Goal Post'] }}\n\nFormat & Platform Limits:\n- linkedin: Professional yet approachable, 2 to 3 short paragraphs, clear practical takeaway + CTA.\n- x: Punchy and concise, strictly under 280 characters total (including spaces, punctuation, and CTA).\n- instagram: Engaging caption with a hook, concise body, CTA, and 3 to 5 relevant hashtags (include #CSITexe #NEDUET).\n- image_prompt: A clean, modern, high-contrast visual description for a 1:1 social media graphic matching the post (no text inside the image, tech/builder aesthetic).\n\nCRITICAL OUTPUT RULES:\n- Return ONLY a raw, valid JSON object with exact keys: \"linkedin\", \"x\", \"instagram\", \"image_prompt\".\n- Do NOT wrap the JSON in ```json or markdown code blocks.\n- Do NOT include any introductory or closing text.\n- Use \\n for line breaks inside strings (no raw unescaped newlines).",
         "hasOutputParser": true,
         "batching": {}
       },
@@ -97,7 +89,7 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"linkedin\": \"Professional post with a few short paragraphs.\",\n  \"x\": \"Punchy post strictly under 280 characters.\",\n  \"instagram\": \"Engaging caption with relevant hashtags.\"\n}"
+        "jsonSchemaExample": "{\n  \"linkedin\": \"Professional yet approachable post with 2-3 short paragraphs and a CTA.\",\n  \"x\": \"Punchy post strictly under 280 characters with a CTA.\",\n  \"instagram\": \"Engaging caption with a hook, CTA, and #CSITexe #NEDUET hashtags.\",\n  \"image_prompt\": \"Minimalist modern tech illustration of a developer workspace, dark blue and cyan accents, clean vector style, no text.\"\n}"
       },
       "id": "2a5a0f02-cf51-4dff-923c-b58f00e99d16",
       "name": "Structured Output Parser",
@@ -143,20 +135,375 @@
     },
     {
       "parameters": {
-        "operation": "completion",
-        "completionTitle": "Your Three Drafts Are Ready",
-        "completionMessage": "=LINKEDIN:\n{{ $json.output.linkedin }}\n\n---\nX ({{ $json.output.x.length }} characters):\n{{ $json.output.x }}\n\n---\nINSTAGRAM:\n{{ $json.output.instagram }}",
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/ce47c70ddc3d37c2d8ba5077ea90b31f/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "cloudflareApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"prompt\": {{ JSON.stringify($json.output.image_prompt) }},\n  \"steps\": 4\n}",
         "options": {}
       },
-      "id": "6337682f-5ff9-45af-8c05-585a36e14c46",
-      "name": "Form",
-      "type": "n8n-nodes-base.form",
-      "typeVersion": 2.6,
+      "id": "7c12f322-bfaa-4c6e-8ade-d677b74f0bed",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
       "position": [
         800,
         -96
       ],
-      "webhookId": "af8595c7-0ef2-4a14-aabd-ba3a788e04ef"
+      "credentials": {
+        "cloudflareApi": {
+          "id": "jeXD8Ebq7O0ymCJR",
+          "name": "Cloudflare account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "result.image",
+        "options": {
+          "fileName": "csit-post-image.jpg"
+        }
+      },
+      "id": "813deaf9-396a-4421-ac86-4805ea5c25db",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "2212e1bd-1f24-4ac8-932b-afccf08b23fa",
+      "name": "Upload file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1248,
+        -96
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "VhrYvIdvuWkZRA3f",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "hsaadbaig@gmail.com",
+        "subject": "Approval Needed: CSIT.exe Social Drafts",
+        "message": "=New CSIT.exe drafts ready for approval:\n\nLINKEDIN:\n{{ $('Basic LLM Chain').item.json.output.linkedin }}\n\nX ({{ $('Basic LLM Chain').item.json.output.x.length }} chars):\n{{ $('Basic LLM Chain').item.json.output.x }}\n\nINSTAGRAM:\n{{ $('Basic LLM Chain').item.json.output.instagram }}\n\nGENERATED IMAGE:\n{{ $('Upload file').item.json.webViewLink }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "disapproveLabel": "Reject"
+          }
+        },
+        "options": {}
+      },
+      "id": "c8712647-ac9c-4557-8c86-dd764bb3e9c7",
+      "name": "Send message and wait for response",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        -80
+      ],
+      "webhookId": "709a37ef-3306-4ce8-bc2c-4a62c4e33f49",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GHFfMzJfZOG8rZMR",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "07635ea3-d4be-42d9-b17b-17bb64dce750",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bfff1ad4-8fde-48a5-9730-b49427b0f249",
+      "name": "If1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1728,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZMdlhFn64T8hFHYr9dH0PDCbLLveka0W-h8RiBNLOJU",
+          "mode": "list",
+          "cachedResultName": "Untitled spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZMdlhFn64T8hFHYr9dH0PDCbLLveka0W-h8RiBNLOJU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZMdlhFn64T8hFHYr9dH0PDCbLLveka0W-h8RiBNLOJU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Post ID": "={{ $execution.id }}",
+            "Created At": "={{ $('On form submission').item.json.submittedAt }}",
+            "Goal": "={{ $('On form submission').item.json['Goal Post'] }}",
+            "Idea": "={{ $('On form submission').item.json.Idea }}",
+            "LinkedIn Draft": "={{ $('Basic LLM Chain').item.json.output.linkedin }}",
+            "X Draft": "={{ $('Basic LLM Chain').item.json.output.x }}",
+            "X Chars": "={{ $('Basic LLM Chain').item.json.output.x.length }}",
+            "Instagram Draft": "={{ $('Basic LLM Chain').item.json.output.instagram }}",
+            "Image Prompt": "={{ $('Basic LLM Chain').item.json.output.image_prompt }}",
+            "Image Link": "={{ $('Upload file').item.json.webViewLink }}",
+            "Approval Status": "Approved",
+            "Reviewed At": "={{ $json.data?.respondedAt ?? '' }}",
+            "Publish Status": "Ready to Post",
+            "LinkedIn URL": "",
+            "X URL": "",
+            "Instagram URL": "",
+            "Posted At": "",
+            "Notes": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Draft",
+              "displayName": "LinkedIn Draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "X Draft",
+              "displayName": "X Draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "X Chars",
+              "displayName": "X Chars",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Draft",
+              "displayName": "Instagram Draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image Prompt",
+              "displayName": "Image Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image Link",
+              "displayName": "Image Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviewed At",
+              "displayName": "Reviewed At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Publish Status",
+              "displayName": "Publish Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn URL",
+              "displayName": "LinkedIn URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "X URL",
+              "displayName": "X URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram URL",
+              "displayName": "Instagram URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Posted At",
+              "displayName": "Posted At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bf2a25ab-cbbb-4a38-9ec9-96dc73d1a75c",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1952,
+        -192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Q4fcHQyeOHPUUhs6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "028d1534-a0c3-431a-8784-1ea73637ef25",
+      "name": "No Operation, do nothing",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        0
+      ]
     },
     {
       "parameters": {
@@ -167,7 +514,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        800,
+        976,
         96
       ]
     }
@@ -222,7 +569,7 @@
       "main": [
         [
           {
-            "node": "Form",
+            "node": "HTTP Request",
             "type": "main",
             "index": 0
           }
@@ -235,6 +582,68 @@
           }
         ]
       ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -242,7 +651,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "9ee82185-ac7d-45dc-8ce8-3381d74a0f18",
+  "versionId": "3be82bd5-87d0-4c68-a8f2-7c602460878c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "2a016d494a004bb0b578a0d0e88463746411251fd28b30b59105f23363d98730"
